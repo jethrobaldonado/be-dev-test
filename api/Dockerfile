@@ -13,4 +13,4 @@ WORKDIR /app/api
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "yarn db:push && yarn start"]
+CMD ["sh", "-c", "yarn db:push && yarn import:customers && yarn start"]

@@ -8,10 +8,12 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "import:customers": "tsx scripts/import-customers.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "csv-parser": "^3.2.0",
     "drizzle-orm": "^0.45.1",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",

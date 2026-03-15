@@ -1,5 +1,6 @@
 import fs from 'fs';
 import csv from 'csv-parser';
+import { sql } from 'drizzle-orm';
 import { db } from "../db";
 import { customers } from "../db/schema";
 
@@ -31,10 +32,26 @@ fs.createReadStream("/data/customers.csv")
     .on("error", (err) => { console.error("CSV read failed:", err); process.exit(1); })
     .on("end", async () => {
         for (let i = 0; i < rows.length; i += BATCH_SIZE) {
-            await db.insert(customers).values(rows.slice(i, i + BATCH_SIZE));
+            await db.insert(customers)
+                .values(rows.slice(i, i + BATCH_SIZE))
+                .onConflictDoUpdate({
+                    target: customers.id,
+                    set: {
+                        firstName: sql`excluded.first_name`,
+                        lastName: sql`excluded.last_name`,
+                        email: sql`excluded.email`,
+                        gender: sql`excluded.gender`,
+                        ipAddress: sql`excluded.ip_address`,
+                        company: sql`excluded.company`,
+                        city: sql`excluded.city`,
+                        title: sql`excluded.title`,
+                        website: sql`excluded.website`,
+                        updatedAt: new Date(),
+                    },
+                });
         }
 
-        console.log(`CSV import complete: ${rows.length} rows inserted`);
+        console.log(`CSV import complete: ${rows.length} rows upserted`);
 
         if (report.length) {
             console.warn(`\n[DATA QUALITY] ${report.length} row(s) had empty NOT NULL fields (inserted as empty string):`);

@@ -1,0 +1,15 @@
+{
+  "name": "be-dev-test",
+  "version": "1.0.0",
+  "main": "index.js",
+  "repository": "https://github.com/catch-design/be-dev-test.git",
+  "license": "MIT",
+  "private": true,
+  "workspaces": [
+    "api",
+    "frontend"
+  ],
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

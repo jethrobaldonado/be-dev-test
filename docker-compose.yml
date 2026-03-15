@@ -1,10 +1,12 @@
 services:
   api:
-    build: ./api
+    build:
+      context: .
+      dockerfile: ./api/Dockerfile
     ports:
       - "3001:3000"
     volumes:
-      - ./api:/app
+      - ./api:/app/api
       - ./data:/data:ro
       - /app/node_modules
     environment:
@@ -13,3 +15,30 @@ services:
       - DATABASE_URL=postgres://postgres:postgres@db:5432/postgres
       - JWT_SECRET=change_me_in_production
       - JWT_REFRESH_SECRET=change_me_refresh_in_production
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=postgres
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  default:
+    name: api-network
+
+volumes:
+  db:

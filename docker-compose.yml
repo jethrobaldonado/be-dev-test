@@ -9,6 +9,7 @@ services:
       - ./api:/app/api
       - ./data:/data:ro
       - /app/node_modules
+      - /app/api/node_modules
     environment:
       - PORT=3000
       - NODE_ENV=development
@@ -18,6 +19,17 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  frontend:
+    build:
+      context: .
+      dockerfile: ./frontend/Dockerfile
+    ports:
+      - "5174:5173"
+    volumes:
+      - ./frontend:/app/frontend
+      - /app/frontend/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:3001
 
   db:
     image: postgres:16-alpine
